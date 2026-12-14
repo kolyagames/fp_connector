@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: funpay-mcp
+    runtime: python
+    plan: free
+    rootDir: connector
+    buildCommand: pip install -r requirements.txt
+    startCommand: python funpay_mcp.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: GOLDEN_KEY
+        sync: false
+      - key: MCP_SECRET
+        generateValue: true
