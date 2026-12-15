@@ -1,0 +1,37 @@
+name: autopilot
+
+on:
+  schedule:
+    # каждые 1,5 часа: :07 в часы 0,3,6... и :37 в часы 1,4,7...
+    - cron: "7 0-23/3 * * *"
+    - cron: "37 1-23/3 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "1 = отправлять сообщения и заявки, 0 = сухой прогон"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r connector/requirements.txt
+      - run: python autopilot_run.py
+        env:
+          GOLDEN_KEY: ${{ secrets.GOLDEN_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          AUTOPILOT_FAQ: ${{ secrets.AUTOPILOT_FAQ }}
+          # по расписанию отправляем, вручную по умолчанию сухой прогон
+          AUTOPILOT_APPLY: ${{ github.event_name == 'schedule' && '1' || github.event.inputs.apply }}

@@ -1,3 +1,4 @@
 mcp>=1.2,<2
 requests
 beautifulsoup4
+google-auth>=2.30
